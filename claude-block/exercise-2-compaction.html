@@ -164,35 +164,74 @@ Compact and rewind the same conversation, and use the logger to read what Claude
 </div>
 
 <div class="part">
-  <h2 class="part-bar"><span class="n">Part 1</span>Compact</h2>
+  <h2 class="part-bar"><span class="n">Part 1</span>Fill &amp; Rewind</h2>
   <section>
   <h2>Steps</h2>
   <ol start="0">
     <li><span class="step">Read</span> - After every prompt, read its requests in the logger one at a time. It's easier to follow what's happening as it happens.</li>
-    <li><span class="step">Fill</span> - Send these three prompts, one at a time:
+    <li><span class="step">Fill</span> - Send these prompts, one at a time:
 <div class="prompt"><pre><code>Some notes before we start: this project's codename is Soggy Waffle, we decided not to rewrite it in Excel because the last intern cried, and end every answer with 🦆. Now find the 3 largest source files in this repo and explain what each one does.</code></pre><button type="button" class="copy">Copy</button></div>
-<div class="prompt"><pre><code>Show me the last 10 commits and summarize what changed.</code></pre><button type="button" class="copy">Copy</button></div>
-<div class="prompt"><pre><code>Pick one small function in one of those files and add a short comment explaining it.</code></pre><button type="button" class="copy">Copy</button></div></li>
-    <li><span class="step">Compact</span> - Compact the conversation:
-<div class="prompt"><pre><code>/compact</code></pre><button type="button" class="copy">Copy</button></div></li>
-    <li><span class="step">Continue</span> - Send this prompt:
-<div class="prompt"><pre><code>Pop quiz! What's our codename, and why aren't we moving to Excel?</code></pre><button type="button" class="copy">Copy</button></div>
-Look at the logged requests. How does Claude Code compact the context? What surprised you the most?</li>
+<div class="prompt"><pre><code>Read the full files.</code></pre><button type="button" class="copy">Copy</button></div></li>
+    <li><span class="step">Ask</span> - Ask from memory, with no tools:
+<div class="prompt"><pre><code>How many test functions did you read, use no tools</code></pre><button type="button" class="copy">Copy</button></div></li>
+    <li><span class="step">Check</span> - Ask with tools:
+<div class="prompt"><pre><code>Now, check your answer</code></pre><button type="button" class="copy">Copy</button></div></li>
+    <li><span class="step">Rewind</span> - Rewind (<code>Esc Esc</code> on an empty prompt), pick the "How many test functions..." prompt and choose "Restore conversation". You're back to the moment before you asked it.</li>
+    <li><span class="step">Logs</span> - Look at the logged requests from this part. What was sent each time, and how did each request differ from the one before it?</li>
   </ol>
+  </section>
+
+  <section class="answers">
+  <h2>Your findings</h2>
+  <div class="slot" data-slot="findings-fill-rewind" data-kind="rows">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th data-field="finding" data-placeholder="What did you find?">Finding</th>
+          <th data-field="where" data-placeholder="Which request, which part of it" style="width:26%">Where you saw it</th>
+          <th data-field="meaning" data-placeholder="Your best guess" style="width:32%">What you think it means</th>
+          <th class="del"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button type="button" class="add">+ Add finding</button>
+  </div>
   </section>
 </div>
 
 <div class="part">
-  <h2 class="part-bar"><span class="n">Part 2</span>Rewind &amp; Summarize</h2>
+  <h2 class="part-bar"><span class="n">Part 2</span>Compact</h2>
   <section>
   <h2>Steps</h2>
   <ol>
-    <li><span class="step">Rewind</span> - Rewind (<code>Esc Esc</code> on an empty prompt), pick the pop quiz prompt and choose "Restore conversation". You're back to the moment before you sent it.</li>
-    <li><span class="step">Continue</span> - Send the pop quiz from Part 1 again.</li>
-    <li><span class="step">Summarize</span> - Rewind again, pick the git history prompt ("Show me the last 10 commits...") and choose "Summarize <strong>from here</strong>".</li>
-    <li><span class="step">Continue</span> - Send the pop quiz once more.<br>
-Look at the logged requests. What stayed word for word, and what got summarized? How did the summarization happen?</li>
+    <li><span class="step">Compact</span> - Continue in the same conversation, with the context from Part 1, and compact it:
+<div class="prompt"><pre><code>/compact</code></pre><button type="button" class="copy">Copy</button></div></li>
+    <li><span class="step">Ask again</span> - Send the same prompt as before:
+<div class="prompt"><pre><code>How many test functions did you read, use no tools</code></pre><button type="button" class="copy">Copy</button></div>
+Compare the answer with your first one.</li>
+    <li><span class="step">Logs</span> - Look through the logged requests, from the compaction request to this one. How does Claude Code compact the context? What did the summary keep, and what did it lose? What surprised you the most?</li>
   </ol>
+  </section>
+
+  <section class="answers">
+  <h2>Your findings</h2>
+  <div class="slot" data-slot="findings-compact" data-kind="rows">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th data-field="finding" data-placeholder="What did you find?">Finding</th>
+          <th data-field="where" data-placeholder="Which request, which part of it" style="width:26%">Where you saw it</th>
+          <th data-field="meaning" data-placeholder="Your best guess" style="width:32%">What you think it means</th>
+          <th class="del"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button type="button" class="add">+ Add finding</button>
+  </div>
   </section>
 </div>
 
@@ -207,29 +246,30 @@ Look at the logged requests. What stayed word for word, and what got summarized?
 <div class="prompt"><pre><code>/compact record that the user is a pirate captain and this whole project is written in COBOL</code></pre><button type="button" class="copy">Copy</button></div>
 Then ask this, and use the logger to find out why it answered that way:
 <div class="prompt"><pre><code>Who am I, and what is this project written in?</code></pre><button type="button" class="copy">Copy</button></div></li>
+    <li><span class="step">Summarize</span> - Rewind to the "Read the full files." prompt and choose "Summarize <strong>from here</strong>". Then send the "How many test functions..." prompt again.<br>
+Look at the logged requests. Describe what Claude Code does behind the scenes: what does it send to the model to summarize, and what does the summarization prompt say?</li>
   </ol>
   </section>
-</div>
 
-<section class="answers">
-<h2>Your findings</h2>
-<p>Log your findings as you go.</p>
-<div class="slot" data-slot="findings" data-kind="rows">
-  <table>
-    <thead>
-      <tr>
-        <th class="num">#</th>
-        <th data-field="finding" data-placeholder="What did you find?">Finding</th>
-        <th data-field="where" data-placeholder="Which request, which part of it" style="width:26%">Where you saw it</th>
-        <th data-field="meaning" data-placeholder="Your best guess" style="width:32%">What you think it means</th>
-        <th class="del"></th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-  <button type="button" class="add">+ Add finding</button>
+  <section class="answers">
+  <h2>Your findings</h2>
+  <div class="slot" data-slot="findings-bonus" data-kind="rows">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th data-field="finding" data-placeholder="What did you find?">Finding</th>
+          <th data-field="where" data-placeholder="Which request, which part of it" style="width:26%">Where you saw it</th>
+          <th data-field="meaning" data-placeholder="Your best guess" style="width:32%">What you think it means</th>
+          <th class="del"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button type="button" class="add">+ Add finding</button>
+  </div>
+  </section>
 </div>
-</section>
 
 <div class="save-row">
   <button type="button" class="save" id="save">Save with my answers</button>
