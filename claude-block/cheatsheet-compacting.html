@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Managing Your Context</title>
+<style>
+:root{ --base:9pt; --accent:#00427e; --ink:#1a1a1a; --muted:#5a5a5a; --rule:#c8c8c8; --soft:#f4f4f2; --tint:#eef3f9; }
+@page { size: A4; margin: 9mm 9mm; }
+*{ box-sizing:border-box; }
+html{ font-size:var(--base); }
+body{
+  margin:0 auto; max-width:196mm; padding:6mm;
+  font-family:"Charter","Bitstream Charter","Georgia","Times New Roman",serif;
+  color:var(--ink); line-height:1.28;
+}
+h1{ font-size:1.58rem; margin:0 0 5px; letter-spacing:-.3px;
+     border-bottom:1.2px solid var(--ink); padding-bottom:3px; }
+h2{ font-size:1.25rem; margin:0 0 4px; padding:3px 6px; background:var(--ink); color:#fff;
+    break-after:avoid; page-break-after:avoid; }
+h3{ font-size:1.08rem; margin:7px 0 2px; color:var(--accent); text-transform:uppercase;
+    letter-spacing:.5px; border-bottom:.8px solid var(--rule); padding-bottom:1px;
+    break-after:avoid; page-break-after:avoid; }
+p{ margin:2px 0; }
+code{ font-family:"DejaVu Sans Mono","Consolas",monospace; font-size:.92rem;
+      background:var(--soft); padding:0 2px; }
+table{ border-collapse:collapse; width:100%; margin:3px 0; font-size:.95rem;
+       break-inside:avoid; page-break-inside:avoid; }
+th,td{ border:.7px solid var(--rule); padding:2px 4px; text-align:left; vertical-align:top; }
+th{ background:var(--soft); font-weight:700; }
+.cols{ columns:2; column-gap:7mm; column-rule:.7px solid var(--rule); }
+.blk{ break-inside:avoid; page-break-inside:avoid; margin-bottom:6px; }
+.pagebreak{ break-before:page; page-break-before:always; }
+ol{ margin:2px 0 2px 15px; padding:0; }
+li{ margin:1.5px 0; }
+.why{ color:var(--muted); }
+.def{ color:var(--muted); font-style:italic; }
+.gap{ margin-bottom:3px; }
+dl{ margin:2px 0; } dt{ font-weight:700; float:left; clear:left; margin-right:5px; }
+dd{ margin:0 0 1.5px 0; }
+.note{ border-left:2px solid var(--accent); background:var(--tint); padding:3px 6px; margin:4px 0;
+       font-size:.95rem; break-inside:avoid; }
+@media print{ body{ padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+
+<h1>Managing Your Context</h1>
+
+<h2>1. Managing your context</h2>
+
+<div class="blk">
+<h3>Start fresh</h3>
+<table>
+<tr><th style="width:17%">Tool</th><th style="width:26%">How</th><th>What it does</th></tr>
+<tr><td><strong>Clear</strong></td><td><code>/clear</code></td><td>New conversation, empty context; old one still reachable with <code>/resume</code></td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Use the context as it is, or as it was</h3>
+<table>
+<tr><th style="width:17%">Tool</th><th style="width:26%">How</th><th>What it does</th></tr>
+<tr><td><strong>Rewind</strong></td><td><code>Esc Esc</code> (empty prompt) or <code>/rewind</code></td><td>Pick an earlier point, then restore code and conversation, conversation only, or code only. Undoes only Claude's own file edits, not bash commands (<code>rm</code>, <code>mv</code>), subagents or outside changes</td></tr>
+<tr><td><strong>Branch</strong></td><td><code>/branch [name]</code></td><td>Copy the conversation into a new session in this terminal and switch to it; back with <code>/resume</code></td></tr>
+<tr><td><strong>Fork</strong></td><td><code>/fork [prompt]</code></td><td>Copy the conversation into a background session that runs on its own, optionally on a task; you stay put</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Compact</h3>
+<table>
+<tr><th style="width:17%">Tool</th><th style="width:26%">How</th><th>What it does</th></tr>
+<tr><td><strong>Compact</strong></td><td><code>/compact [instructions]</code></td><td>Summarise the conversation to free context; optional instructions steer what the summary focuses on</td></tr>
+<tr><td><strong>Summarise up to here</strong></td><td>Rewind menu → Summarize up to here</td><td>Compress everything before the chosen point; later messages stay; files unchanged</td></tr>
+<tr><td><strong>Summarise from here</strong></td><td>Rewind menu → Summarize from here</td><td>Compress from the chosen point onward; files unchanged</td></tr>
+<tr><td><strong>Auto-compact</strong></td><td>Fires on its own near the limit</td><td>Does a poor job even when set to fire early; compact yourself instead</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>When the work has to travel</h3>
+<table>
+<tr><th style="width:17%">Tool</th><th style="width:26%">How</th><th>What it does</th></tr>
+<tr><td><strong>Handoff skill</strong></td><td><code>/handoff &lt;what the next session is for&gt;</code></td><td>Writes a handoff document a fresh agent can pick up: another harness, directory, colleague or side task. Same harness and directory: use <code>/compact</code> instead. Matt Pocock's skill, install separately; you run it, Claude won't</td></tr>
+</table>
+</div>
+
+
+</body>
+</html>

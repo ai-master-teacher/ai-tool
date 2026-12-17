@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Code Shortcuts and Commands</title>
+<style>
+:root{ --base:9pt; --accent:#00427e; --ink:#1a1a1a; --muted:#5a5a5a; --rule:#c8c8c8; --soft:#f4f4f2; --tint:#eef3f9; }
+@page { size: A4; margin: 9mm 9mm; }
+*{ box-sizing:border-box; }
+html{ font-size:var(--base); }
+body{
+  margin:0 auto; max-width:196mm; padding:6mm;
+  font-family:"Charter","Bitstream Charter","Georgia","Times New Roman",serif;
+  color:var(--ink); line-height:1.28;
+}
+h1{ font-size:1.58rem; margin:0 0 5px; letter-spacing:-.3px;
+     border-bottom:1.2px solid var(--ink); padding-bottom:3px; }
+h2{ font-size:1.25rem; margin:0 0 4px; padding:3px 6px; background:var(--ink); color:#fff;
+    break-after:avoid; page-break-after:avoid; }
+h3{ font-size:1.08rem; margin:7px 0 2px; color:var(--accent); text-transform:uppercase;
+    letter-spacing:.5px; border-bottom:.8px solid var(--rule); padding-bottom:1px;
+    break-after:avoid; page-break-after:avoid; }
+p{ margin:2px 0; }
+code{ font-family:"DejaVu Sans Mono","Consolas",monospace; font-size:.86rem;
+      background:var(--soft); padding:0 2px; }
+table{ border-collapse:collapse; width:100%; margin:3px 0; font-size:.95rem;
+       break-inside:avoid; page-break-inside:avoid; }
+th,td{ border:.7px solid var(--rule); padding:2px 4px; text-align:left; vertical-align:top; }
+th{ background:var(--soft); font-weight:700; }
+.cols{ columns:2; column-gap:7mm; column-rule:.7px solid var(--rule); }
+.blk{ break-inside:avoid; page-break-inside:avoid; margin-bottom:6px; }
+.pagebreak{ break-before:page; page-break-before:always; }
+ol{ margin:2px 0 2px 15px; padding:0; }
+li{ margin:1.5px 0; }
+.why{ color:var(--muted); }
+.def{ color:var(--muted); font-style:italic; }
+.gap{ margin-bottom:3px; }
+dl{ margin:2px 0; } dt{ font-weight:700; float:left; clear:left; margin-right:5px; }
+dd{ margin:0 0 1.5px 0; }
+.note{ border-left:2px solid var(--accent); background:var(--tint); padding:3px 6px; margin:4px 0;
+       font-size:.95rem; break-inside:avoid; }
+@media print{ body{ padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+
+<h1>Claude Code Shortcuts and Commands</h1>
+
+<h2>1. Shortcuts and commands</h2>
+<div>
+
+<div class="blk">
+<h3>Basics</h3>
+<table>
+<tr><th style="width:26%">Key / command</th><th>What it does</th></tr>
+<tr><td><code>claude</code></td><td>Start a session in this folder</td></tr>
+<tr><td><code>Esc</code> / <code>Ctrl+C</code></td><td>Interrupt agent</td></tr>
+<tr><td><code>/clear</code></td><td>New empty context</td></tr>
+<tr><td><code>/resume</code></td><td>Return to an earlier conversation</td></tr>
+<tr><td><code>/</code></td><td>Run a command or skill</td></tr>
+<tr><td><code>@</code></td><td>Mention a file or agent</td></tr>
+<tr><td><code>!</code></td><td>Shell mode: run a command, output joins the conversation</td></tr>
+<tr><td><code>Ctrl+O</code></td><td>Toggle transcript viewer</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Prompt navigation</h3>
+<table>
+<tr><th style="width:26%">Key</th><th>What it does</th></tr>
+<tr><td><code>Up</code> / <code>Down</code></td><td>Navigate prompt history</td></tr>
+<tr><td><code>Ctrl+R</code></td><td>Search prompt history</td></tr>
+<tr><td><code>Shift+Enter</code></td><td>New line; or <code>Ctrl+J</code>, or <code>\</code> then <code>Enter</code></td></tr>
+<tr><td><code>Ctrl+S</code></td><td>Stash prompt; again on an empty prompt to restore</td></tr>
+<tr><td><code>Esc Esc</code> (text in the prompt)</td><td>Clear prompt; draft kept in history</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Context management</h3>
+<table>
+<tr><th style="width:26%">Key / command</th><th>What it does</th></tr>
+<tr><td><code>/context</code></td><td>Context usage grid</td></tr>
+<tr><td><code>/compact [instructions]</code></td><td>Summarise to free context; instructions steer it</td></tr>
+<tr><td><code>Esc Esc</code> (empty prompt) or <code>/rewind</code></td><td>Enter rewind: roll back to an earlier point</td></tr>
+<tr><td>Rewind: restore</td><td>Restore code and conversation, conversation only, or code only. Code restore covers only Claude's own edits, not bash commands, subagents or outside changes</td></tr>
+<tr><td>Rewind: summarise</td><td>Summarise up to here or from here: compress the conversation before or after the chosen point; files unchanged</td></tr>
+<tr><td><code>/branch [name]</code> / <code>/fork [prompt]</code></td><td>Copy the conversation: <code>/branch</code> switches into the copy, <code>/fork</code> runs it in the background</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Sessions and background</h3>
+<table>
+<tr><th style="width:26%">Key / command</th><th>What it does</th></tr>
+<tr><td><code>claude -c</code></td><td>Continue the latest conversation in this folder; also possible with <code>/resume</code> inside a session</td></tr>
+<tr><td><code>/bg</code></td><td>Session keeps running in the background</td></tr>
+<tr><td><code>Ctrl+Z</code>, followed by <code>fg</code></td><td>Bash job control: suspend Claude and return to your shell; <code>fg</code> resumes it</td></tr>
+<tr><td><code>Ctrl+B</code></td><td>Background one running command or agent</td></tr>
+<tr><td><code>/tasks</code></td><td>List background work, including subagents</td></tr>
+<tr><td><code>Ctrl+X Ctrl+K</code></td><td>Stop background subagents; press twice within 3 seconds</td></tr>
+</table>
+<p class="note"><strong><code>Ctrl+Z</code>, <code>/bg</code> and <code>Ctrl+B</code> differ.</strong> <code>Ctrl+Z</code> freezes the whole process; <code>/bg</code> moves the whole session to a running background session; <code>Ctrl+B</code> backgrounds one command inside the session.</p>
+</div>
+
+<div class="blk">
+<h3>Agent view</h3>
+<table>
+<tr><th style="width:26%">Key / command</th><th>What it does</th></tr>
+<tr><td><code>claude agents</code> or <code>←</code></td><td>View of all your sessions; <code>←</code> detaches back to it</td></tr>
+<tr><td><code>Space</code></td><td>Peek and reply</td></tr>
+<tr><td><code>Enter</code> or <code>→</code></td><td>Attach</td></tr>
+<tr><td><code>Ctrl+X</code></td><td>Stop; again within 2 seconds to delete</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Modes, permissions and model</h3>
+<table>
+<tr><th style="width:26%">Key / command</th><th>What it does</th></tr>
+<tr><td><code>Shift+Tab</code></td><td>Cycle modes: Manual, Accept edits, Plan, Auto</td></tr>
+<tr><td><code>/permissions</code></td><td>Edit allow / ask / deny rules</td></tr>
+<tr><td><code>/model</code></td><td>Switch model</td></tr>
+</table>
+</div>
+
+<div class="blk">
+<h3>Useful commands</h3>
+<table>
+<tr><th style="width:26%">Command</th><th>What it does</th></tr>
+<tr><td><code>/help</code></td><td>All commands</td></tr>
+<tr><td><code>?</code> (empty prompt)</td><td>Shortcut panel</td></tr>
+<tr><td><code>/btw &lt;question&gt;</code></td><td>Side question, kept out of the conversation history</td></tr>
+<tr><td><code>/usage</code></td><td>Token usage and cost</td></tr>
+<tr><td><code>/copy</code></td><td>Copy Claude's last response</td></tr>
+<tr><td><code>/diff</code></td><td>Review working-tree changes</td></tr>
+<tr><td><code>/export</code></td><td>Export the conversation as plain text</td></tr>
+<tr><td><code>/status</code></td><td>Session status: model, effort level and more</td></tr>
+<tr><td><code>/terminal-setup</code></td><td>Sets up <code>Shift+Enter</code> in VS Code, Cursor, Zed and a few others; no effect in GNOME Terminal. Run outside tmux and screen</td></tr>
+</table>
+</div>
+
+</div>
+
+</body>
+</html>
