@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notation and glossary</title>
+<style>
+/* Shared stylesheet — every lesson and reference links this. Tufte-ish: one calm column, serif text, generous space. */
+:root {
+  --ink: #1b1b1b;
+  --muted: #6b6b6b;
+  --paper: #fffef9;
+  --rule: #e4e0d4;
+  --accent: #b23a2e;
+  --ok: #2f7d3b;
+  --bad: #b23a2e;
+  --tint: #f5f2e8;
+  --w: #ffffff; --y: #ffd500; --g: #009b48; --b: #0046ad; --r: #b71234; --o: #ff5800; --grey: #d9d6ca;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.55;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 3.2rem 1.2rem 5rem; }
+h1 { font-size: 2.1rem; font-weight: 400; line-height: 1.15; margin: .2rem 0 .4rem; }
+h2 { font-size: 1.3rem; font-weight: 600; margin: 2.4rem 0 .5rem; }
+h3 { font-size: 1.05rem; font-style: italic; font-weight: 400; margin: 1.6rem 0 .3rem; }
+p, li { max-width: 40rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code, .alg, kbd { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+.lede { font-size: 1.12rem; color: var(--muted); margin-top: 0; }
+.kicker { font-variant: small-caps; letter-spacing: .06em; color: var(--muted); font-size: .9rem; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4rem 0; }
+
+/* top nav */
+.nav { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: .6rem; margin-bottom: 2rem; }
+.nav a { color: var(--muted); }
+.nav .spacer { flex: 1; }
+
+/* the clock */
+#clock { position: fixed; right: .8rem; bottom: .8rem; background: var(--ink); color: var(--paper); font: .8rem/1.3 "SF Mono", Menlo, monospace; padding: .45rem .7rem; border-radius: 6px; opacity: .9; z-index: 9; }
+#clock.late { background: var(--accent); }
+@media print { #clock, .nav, .no-print { display: none; } }
+
+/* callouts */
+.box { background: var(--tint); border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1.2rem 0; }
+.box.goal { border-color: var(--ok); }
+.box.warn { border-color: var(--accent); }
+.box.ask { border-color: #6a5acd; font-size: .95rem; }
+.box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+.box .label { font-variant: small-caps; letter-spacing: .06em; font-size: .85rem; color: var(--muted); display: block; }
+
+/* algorithms */
+.alg { display: inline-block; background: var(--ink); color: var(--paper); padding: .35rem .7rem; border-radius: 5px; letter-spacing: .04em; font-size: 1rem; margin: .2rem 0; }
+.alg.big { font-size: 1.25rem; padding: .5rem .9rem; }
+.algname { font-variant: small-caps; color: var(--muted); letter-spacing: .05em; margin-right: .5rem; }
+
+/* steps */
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 2.4rem; margin: .9rem 0; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: .05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: .8rem/1.6rem "SF Mono", monospace; text-align: center; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-variant: small-caps; letter-spacing: .04em; color: var(--muted); }
+
+/* checklist */
+ul.check { list-style: none; padding: 0; }
+ul.check li { padding-left: 1.7rem; position: relative; margin: .4rem 0; cursor: pointer; }
+ul.check li::before { content: "☐"; position: absolute; left: 0; font-size: 1.1rem; line-height: 1.3; }
+ul.check li.done::before { content: "☑"; color: var(--ok); }
+ul.check li.done { color: var(--muted); }
+
+/* 3D cube + player (see cube.js) */
+.cubeplayer { margin: 1.4rem 0; padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+.cubeplayer .cap { font-size: .9rem; color: var(--muted); margin: 0 0 .6rem; }
+.view3d { --s: 48px; }
+.stage { height: calc(var(--s) * 6.8); perspective: 1100px; position: relative; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none; }
+.stage:active { cursor: grabbing; }
+.scene, .cubie { transform-style: preserve-3d; }
+.scene { position: relative; width: 0; height: 0; }
+.cubie, .side { position: absolute; width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2); }
+.side { left: 0; top: 0; background: #151515; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sticker { border: 3px solid #151515; border-radius: 7px; display: flex; align-items: center; justify-content: center; font: 600 .75rem/1 "SF Mono", monospace; color: rgba(0,0,0,.4); }
+.sticker.W { background: var(--w); } .sticker.Y { background: var(--y); } .sticker.G { background: var(--g); color: rgba(255,255,255,.7); }
+.sticker.B { background: var(--b); color: rgba(255,255,255,.7); } .sticker.R { background: var(--r); color: rgba(255,255,255,.7); } .sticker.O { background: var(--o); }
+.sticker.X { background: var(--grey); }
+.facelabel { position: absolute; left: 50%; top: 50%; pointer-events: none; font: .68rem/1 "SF Mono", monospace; color: var(--muted); background: var(--paper); border: 1px solid var(--rule); border-radius: 99px; padding: .2rem .45rem; white-space: nowrap; }
+.viewbar { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; }
+.viewbar button { font-size: .75rem; border-color: var(--rule); color: var(--muted); }
+.viewbar button:hover { color: var(--paper); }
+.figs .view3d { --s: 38px; }
+.now { text-align: center; font-size: .9rem; color: var(--muted); margin: .2rem auto; min-height: 1.4em; }
+.slow { font-size: .85rem; color: var(--muted); align-self: center; cursor: pointer; }
+.controls { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; margin: .8rem 0 .3rem; }
+button { font: inherit; font-size: .85rem; padding: .3rem .8rem; border: 1px solid var(--ink); background: var(--paper); border-radius: 5px; cursor: pointer; }
+button:hover { background: var(--ink); color: var(--paper); }
+.moves { text-align: center; font: .95rem/2 "SF Mono", monospace; }
+.moves span { padding: .1rem .3rem; border-radius: 3px; }
+.moves span.on { background: var(--accent); color: #fff; }
+.moves span.past { color: var(--muted); }
+.playground input:not([type=checkbox]) { font: 1rem "SF Mono", monospace; padding: .3rem .5rem; border: 1px solid var(--muted); border-radius: 4px; width: 14rem; }
+.pgmoves { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; margin: .6rem 0; }
+
+/* quiz */
+.quiz { margin: 1.4rem 0; }
+.q { margin: 1.2rem 0 1.6rem; }
+.q > p { font-weight: 600; margin-bottom: .4rem; }
+.q .opts { display: grid; gap: .4rem; }
+.q .opt { text-align: left; padding: .5rem .8rem; width: 100%; border-radius: 6px; }
+.q .opt.right { background: var(--ok); color: #fff; border-color: var(--ok); }
+.q .opt.wrong { background: var(--bad); color: #fff; border-color: var(--bad); }
+.q .why { display: none; font-size: .92rem; margin-top: .4rem; color: var(--muted); }
+.q.answered .why { display: block; }
+.figs { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+.figs figure { margin: 0; text-align: center; font-size: .85rem; color: var(--muted); flex: 1 1 14rem; }
+.next { display: flex; justify-content: space-between; margin-top: 3rem; font-size: 1rem; }
+.pill { display: inline-block; background: var(--ink); color: var(--paper); font-size: .8rem; padding: .05rem .55rem; border-radius: 99px; }
+</style>
+</head>
+<body>
+<main>
+<div class="nav"><a href="../index.html">Session plan</a><span class="spacer"></span><a href="algorithms.html">Cheat sheet</a></div>
+<h1>Notation and glossary</h1>
+<p class="lede">The words these lessons use, and only these words.</p>
+
+<h2>Moves</h2>
+<table>
+<tr><th>Write</th><th>Means</th></tr>
+<tr><td><code>U D L R F B</code></td><td>Up, Down, Left, Right, Front, Back. A quarter turn of that face, <strong>clockwise as you look straight at it</strong>.</td></tr>
+<tr><td><code>R'</code></td><td>“R prime”: the same face, quarter turn <strong>counterclockwise</strong>. Also how you undo <code>R</code>.</td></tr>
+<tr><td><code>R2</code></td><td>Half turn. Direction doesn't matter.</td></tr>
+</table>
+
+<h2>Terms</h2>
+<p><strong>Center</strong>: the single-colored middle piece of a face. It never changes place relative to the other centers, so it decides the color of its side.<br>
+<em>Avoid:</em> middle piece</p>
+<p><strong>Edge</strong>: a two-colored piece between two centers.</p>
+<p><strong>Corner</strong>: a three-colored piece between three centers.</p>
+<p><strong>Home</strong> (or <strong>right place</strong>): where a piece belongs, between the centers that match its colors. A piece can be in its right place and still be <em>twisted</em>.<br>
+<em>Avoid:</em> solved (for a piece), slot-correct</p>
+<p><strong>Slot</strong>: a home position, empty or not. “Bottom-front-right slot.”</p>
+<p><strong>Layer</strong>: one of three horizontal slices (top, middle, bottom) with yellow on top.</p>
+<p><strong>Hold</strong>: how the cube sits in your hands. In these lessons, always yellow on top, white on the bottom, unless told to turn the whole cube.</p>
+<p><strong>Daisy</strong>: the yellow center with four white <strong>petals</strong>: white edges in the top layer with white facing up.</p>
+<p><strong>Recipe</strong> (also <strong>algorithm</strong>): a fixed sequence of moves. You copy it; you don't need to understand it.</p>
+<p><strong>Trigger</strong>: the recipe <code>R U R' U'</code>, repeated to bring white corners home.</p>
+<p><strong>3D view</strong>: the cube pictures in the lessons. Drag one (or use the arrow keys) to look around it; “Reset view” goes back to the starting angle.</p>
+<p><strong>Oops rule</strong>: undo a wrong turn immediately with its opposite.</p>
+<p style="font-size:.85rem;color:var(--muted)">Notation follows <a href="https://www.worldcubeassociation.org/regulations/#article-12-notation">WCA Regulations, Article 12</a> (link from memory, unopened). Colors: W white, Y yellow, G green, B blue, R red, O orange.</p>
+</main>
+</body></html>

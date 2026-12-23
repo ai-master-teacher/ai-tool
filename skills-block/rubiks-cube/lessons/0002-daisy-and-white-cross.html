@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · The daisy and the white cross</title>
+<style>
+/* Shared stylesheet — every lesson and reference links this. Tufte-ish: one calm column, serif text, generous space. */
+:root {
+  --ink: #1b1b1b;
+  --muted: #6b6b6b;
+  --paper: #fffef9;
+  --rule: #e4e0d4;
+  --accent: #b23a2e;
+  --ok: #2f7d3b;
+  --bad: #b23a2e;
+  --tint: #f5f2e8;
+  --w: #ffffff; --y: #ffd500; --g: #009b48; --b: #0046ad; --r: #b71234; --o: #ff5800; --grey: #d9d6ca;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.55;
+}
+main { max-width: 44rem; margin: 0 auto; padding: 3.2rem 1.2rem 5rem; }
+h1 { font-size: 2.1rem; font-weight: 400; line-height: 1.15; margin: .2rem 0 .4rem; }
+h2 { font-size: 1.3rem; font-weight: 600; margin: 2.4rem 0 .5rem; }
+h3 { font-size: 1.05rem; font-style: italic; font-weight: 400; margin: 1.6rem 0 .3rem; }
+p, li { max-width: 40rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code, .alg, kbd { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+.lede { font-size: 1.12rem; color: var(--muted); margin-top: 0; }
+.kicker { font-variant: small-caps; letter-spacing: .06em; color: var(--muted); font-size: .9rem; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4rem 0; }
+
+/* top nav */
+.nav { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: .6rem; margin-bottom: 2rem; }
+.nav a { color: var(--muted); }
+.nav .spacer { flex: 1; }
+
+/* the clock */
+#clock { position: fixed; right: .8rem; bottom: .8rem; background: var(--ink); color: var(--paper); font: .8rem/1.3 "SF Mono", Menlo, monospace; padding: .45rem .7rem; border-radius: 6px; opacity: .9; z-index: 9; }
+#clock.late { background: var(--accent); }
+@media print { #clock, .nav, .no-print { display: none; } }
+
+/* callouts */
+.box { background: var(--tint); border-left: 3px solid var(--rule); padding: .7rem 1rem; margin: 1.2rem 0; }
+.box.goal { border-color: var(--ok); }
+.box.warn { border-color: var(--accent); }
+.box.ask { border-color: #6a5acd; font-size: .95rem; }
+.box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+.box .label { font-variant: small-caps; letter-spacing: .06em; font-size: .85rem; color: var(--muted); display: block; }
+
+/* algorithms */
+.alg { display: inline-block; background: var(--ink); color: var(--paper); padding: .35rem .7rem; border-radius: 5px; letter-spacing: .04em; font-size: 1rem; margin: .2rem 0; }
+.alg.big { font-size: 1.25rem; padding: .5rem .9rem; }
+.algname { font-variant: small-caps; color: var(--muted); letter-spacing: .05em; margin-right: .5rem; }
+
+/* steps */
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 2.4rem; margin: .9rem 0; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: .05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: .8rem/1.6rem "SF Mono", monospace; text-align: center; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-variant: small-caps; letter-spacing: .04em; color: var(--muted); }
+
+/* checklist */
+ul.check { list-style: none; padding: 0; }
+ul.check li { padding-left: 1.7rem; position: relative; margin: .4rem 0; cursor: pointer; }
+ul.check li::before { content: "☐"; position: absolute; left: 0; font-size: 1.1rem; line-height: 1.3; }
+ul.check li.done::before { content: "☑"; color: var(--ok); }
+ul.check li.done { color: var(--muted); }
+
+/* 3D cube + player (see cube.js) */
+.cubeplayer { margin: 1.4rem 0; padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+.cubeplayer .cap { font-size: .9rem; color: var(--muted); margin: 0 0 .6rem; }
+.view3d { --s: 48px; }
+.stage { height: calc(var(--s) * 6.8); perspective: 1100px; position: relative; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none; }
+.stage:active { cursor: grabbing; }
+.scene, .cubie { transform-style: preserve-3d; }
+.scene { position: relative; width: 0; height: 0; }
+.cubie, .side { position: absolute; width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2); }
+.side { left: 0; top: 0; background: #151515; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sticker { border: 3px solid #151515; border-radius: 7px; display: flex; align-items: center; justify-content: center; font: 600 .75rem/1 "SF Mono", monospace; color: rgba(0,0,0,.4); }
+.sticker.W { background: var(--w); } .sticker.Y { background: var(--y); } .sticker.G { background: var(--g); color: rgba(255,255,255,.7); }
+.sticker.B { background: var(--b); color: rgba(255,255,255,.7); } .sticker.R { background: var(--r); color: rgba(255,255,255,.7); } .sticker.O { background: var(--o); }
+.sticker.X { background: var(--grey); }
+.facelabel { position: absolute; left: 50%; top: 50%; pointer-events: none; font: .68rem/1 "SF Mono", monospace; color: var(--muted); background: var(--paper); border: 1px solid var(--rule); border-radius: 99px; padding: .2rem .45rem; white-space: nowrap; }
+.viewbar { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; }
+.viewbar button { font-size: .75rem; border-color: var(--rule); color: var(--muted); }
+.viewbar button:hover { color: var(--paper); }
+.figs .view3d { --s: 38px; }
+.now { text-align: center; font-size: .9rem; color: var(--muted); margin: .2rem auto; min-height: 1.4em; }
+.slow { font-size: .85rem; color: var(--muted); align-self: center; cursor: pointer; }
+.controls { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; margin: .8rem 0 .3rem; }
+button { font: inherit; font-size: .85rem; padding: .3rem .8rem; border: 1px solid var(--ink); background: var(--paper); border-radius: 5px; cursor: pointer; }
+button:hover { background: var(--ink); color: var(--paper); }
+.moves { text-align: center; font: .95rem/2 "SF Mono", monospace; }
+.moves span { padding: .1rem .3rem; border-radius: 3px; }
+.moves span.on { background: var(--accent); color: #fff; }
+.moves span.past { color: var(--muted); }
+.playground input:not([type=checkbox]) { font: 1rem "SF Mono", monospace; padding: .3rem .5rem; border: 1px solid var(--muted); border-radius: 4px; width: 14rem; }
+.pgmoves { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; margin: .6rem 0; }
+
+/* quiz */
+.quiz { margin: 1.4rem 0; }
+.q { margin: 1.2rem 0 1.6rem; }
+.q > p { font-weight: 600; margin-bottom: .4rem; }
+.q .opts { display: grid; gap: .4rem; }
+.q .opt { text-align: left; padding: .5rem .8rem; width: 100%; border-radius: 6px; }
+.q .opt.right { background: var(--ok); color: #fff; border-color: var(--ok); }
+.q .opt.wrong { background: var(--bad); color: #fff; border-color: var(--bad); }
+.q .why { display: none; font-size: .92rem; margin-top: .4rem; color: var(--muted); }
+.q.answered .why { display: block; }
+.figs { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+.figs figure { margin: 0; text-align: center; font-size: .85rem; color: var(--muted); flex: 1 1 14rem; }
+.next { display: flex; justify-content: space-between; margin-top: 3rem; font-size: 1rem; }
+.pill { display: inline-block; background: var(--ink); color: var(--paper); font-size: .8rem; padding: .05rem .55rem; border-radius: 99px; }
+</style>
+</head>
+<body data-target="11">
+<main>
+<div class="nav"><a href="../index.html">Session plan</a><a href="0001-meet-the-cube.html">← Lesson 1</a><span class="spacer"></span><a href="../reference/notation-and-glossary.html">Glossary</a><a href="../reference/algorithms.html">Cheat sheet</a></div>
+
+<p class="kicker">Lesson 2 of 6 · 7 minutes</p>
+<h1>The daisy and the white cross</h1>
+<p class="lede">No memorized algorithms yet: just four rules for four situations, and your own eyes.</p>
+
+<div class="box goal"><span class="label">Win</span>A white plus sign on the <strong>bottom</strong>, where each white edge's other color matches the center of the side it touches.</div>
+
+<div class="figs">
+<div class="cubeplayer" data-setup="F2 B2 L2 R2" data-mask="cross" data-view="top" data-caption="Step 1 goal: the daisy. Yellow center, four white petals around it."></div>
+<div class="cubeplayer" data-setup="" data-mask="cross" data-view="below" data-caption="Step 2 goal: the white cross, each edge matching its side."></div>
+</div>
+<p style="font-size:.85rem;color:var(--muted)">Pictures show only the pieces you're working on; grey = ignore for now.</p>
+
+<h2>Step 1 · Make the daisy</h2>
+<p>Hold the cube <strong>yellow on top</strong>. A <em>petal</em> is a white edge in the top layer with its white sticker facing <em>up</em>. Get all four white edges to be petals. Take any white edge that isn't a petal yet, find which row it matches, and follow that rule. Petals you've already made stay put: each rule has a step that protects them.</p>
+
+<table>
+<tr><th>Where is the white edge?</th><th>What to do</th></tr>
+<tr><td><strong>A.</strong> Top layer, white sticker on the <em>side</em></td><td>Turn the face that white sticker is on, <strong>once</strong>, either direction. The edge drops into the middle layer. Now use rule B.</td></tr>
+<tr><td><strong>B.</strong> Middle layer</td><td>The edge has a white sticker and a colored one. Look at the <strong>top slot it will rise into</strong>: if a petal is there, turn the top layer so the slot is free. Then turn the face that shows the <em>colored</em> sticker, in the direction that lifts the edge up. White ends up on top.</td></tr>
+<tr><td><strong>C.</strong> Bottom layer, white sticker <em>facing down</em></td><td>Turn the bottom layer until the edge is directly under a slot that has no petal. Then give that face a <strong>half turn</strong> (<code>F2</code>, <code>R2</code>, …).</td></tr>
+<tr><td><strong>D.</strong> Bottom layer, white sticker on the <em>side</em></td><td>Turn the bottom layer until it's under a slot with no petal. Then turn the face the white sticker is on, <strong>once</strong>. The edge is now in the middle layer. Use rule B.</td></tr>
+</table>
+
+<div class="box"><span class="label">Tip</span>Some white edges will already be petals. Never move a petal on purpose. If a rule would push one away, turn the top layer first to slide the petals out of the way.</div>
+
+<h2>Step 2 · Drop each petal into the cross</h2>
+<ol class="steps">
+<li>Turn the <strong>top layer</strong> until one petal's side color <strong>matches the center</strong> right below it.</li>
+<li>Give that face a <strong>half turn</strong>. The petal flips down to the bottom, white side down.</li>
+<li>Repeat for all four petals. Some turn of the top layer always lines up at least one of the petals that are left.</li>
+</ol>
+
+<div class="cubeplayer" data-setup="F2 B2 L2 R2 U" data-alg="U' F2" data-mask="cross" data-caption="One drop. The daisy is turned out of line; U' lines the front petal up with its center; F2 drops it. Step through it."></div>
+
+<h2>Checkpoint</h2>
+<p>Turn the cube upside down (white on top) to look, then flip it back.</p>
+<ul class="check">
+<li>There's a white plus on the white side.</li>
+<li>Look at each side: the bottom-middle sticker is the <strong>same color</strong> as that side's center.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<div class="quiz">
+<div class="q"><p>A white edge is in the middle layer, front-right, white sticker facing front. What do you do?</p><div class="opts">
+<button data-ok>Free the top slot, then lift with R</button>
+<button>Free the top slot, then lift with F</button>
+<button>Half turn the front face, then lift</button>
+<button>Turn the whole cube, then half turn</button></div>
+<div class="why">Turn the face showing the <em>colored</em> sticker (right). The white sticker is on the front, so turning R lifts the edge with white ending up on top.</div></div>
+
+<div class="q"><p>A white edge is on the bottom layer with white facing down. What do you do?</p><div class="opts">
+<button data-ok>Slide it under a free slot, half turn</button>
+<button>Slide it under a free slot, quarter turn</button>
+<button>Leave it, since white is already down</button>
+<button>Lift it with a quarter turn, then U</button></div>
+<div class="why">In step 1 you want white on <em>top</em>. A half turn of the face above it swaps the two ends of the column, sending white up.</div></div>
+
+<div class="q"><p>A petal's side color matches the center under it. What next?</p><div class="opts">
+<button data-ok>Half turn that face to drop it down</button>
+<button>Quarter turn that face to drop it down</button>
+<button>Turn the top layer to find another petal</button>
+<button>Half turn the bottom layer to line it up</button></div>
+<div class="why">A half turn moves the top edge straight to the bottom of the same column, with white flipping to face down.</div></div>
+</div>
+
+<hr>
+<p><strong>Read next (primary source):</strong> <a href="https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/">Ruwix beginner's method</a>, stage 1 (the white cross). Ruwix builds the cross directly rather than through the daisy, so treat it as a second opinion. <em>(Link written from memory in an offline session.)</em></p>
+<div class="box ask"><span class="label">Ask your teacher</span>A white edge in a spot none of the four rules seem to cover? Tell me where it is and which way its stickers face, and I'll talk you through it.</div>
+
+<div class="next"><a href="0001-meet-the-cube.html">← Lesson 1</a><a href="0003-white-corners.html">Lesson 3: White corners →</a></div>
+</main>
+<script>
+/* Cube engine + 3D renderer. Same geometry as verification/cube.py (which is tested exhaustively).
+ * Axes: x right, y up, z toward viewer. A sticker = {p:[x,y,z], n:[nx,ny,nz], c:'W'|...}.
+ * Usable in the browser (window.Rubik) and in Node (module.exports) for cross-checking. */
+(function (root) {
+  const FACES = { U: ['y', 1, -1], D: ['y', -1, 1], R: ['x', 1, -1], L: ['x', -1, 1], F: ['z', 1, -1], B: ['z', -1, 1] };
+  const AX = { x: 0, y: 1, z: 2 };
+  const NCOL = { '0,1,0': 'W', '0,-1,0': 'Y', '0,0,1': 'G', '0,0,-1': 'B', '1,0,0': 'R', '-1,0,0': 'O' };
+  const NFACE = { '0,1,0': 'U', '0,-1,0': 'D', '0,0,1': 'F', '0,0,-1': 'B', '1,0,0': 'R', '-1,0,0': 'L' };
+
+  function rot(v, axis, k) {
+    let [x, y, z] = v;
+    k = ((k % 4) + 4) % 4;
+    for (let i = 0; i < k; i++) {
+      if (axis === 'x') [x, y, z] = [x, -z, y];
+      else if (axis === 'y') [x, y, z] = [z, y, -x];
+      else [x, y, z] = [-y, x, z];
+    }
+    return [x + 0, y + 0, z + 0]; // + 0 turns -0 into 0
+  }
+
+  class Cube {
+    constructor() {
+      this.s = [];
+      for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1])
+        for (const key of Object.keys(NCOL)) {
+          const n = key.split(',').map(Number), p = [x, y, z];
+          if ([0, 1, 2].some(i => n[i] !== 0 && p[i] === n[i])) this.s.push({ p, n, c: NCOL[key] });
+        }
+    }
+    copy() { const c = new Cube(); c.s = this.s.map(t => ({ p: t.p.slice(), n: t.n.slice(), c: t.c })); return c; }
+    turn(face, q) {
+      const [axis, layer, k] = FACES[face], i = AX[axis];
+      for (const t of this.s) if (t.p[i] === layer) { t.p = rot(t.p, axis, k * q); t.n = rot(t.n, axis, k * q); }
+    }
+    rotate(axis, q) { for (const t of this.s) { t.p = rot(t.p, axis, -q); t.n = rot(t.n, axis, -q); } }
+    do(seq) {
+      for (const tok of parse(seq)) {
+        const f = tok[0], q = tok.length === 1 ? 1 : tok[1] === '2' ? 2 : 3;
+        if ('xyz'.includes(f)) this.rotate(f, q); else this.turn(f, q);
+      }
+      return this;
+    }
+    at(p) { const o = {}; for (const t of this.s) if (t.p[0] === p[0] && t.p[1] === p[1] && t.p[2] === p[2]) o[NFACE[t.n.join()]] = t.c; return o; }
+    isSolved() {
+      const seen = {};
+      for (const t of this.s) { const f = NFACE[t.n.join()]; if (seen[f] && seen[f] !== t.c) return false; seen[f] = t.c; }
+      return true;
+    }
+  }
+
+  function parse(seq) { return (seq || '').replace(/[’‘]/g, "'").split(/\s+/).filter(Boolean); }
+  function invert(seq) {
+    return parse(seq).reverse().map(t => t.endsWith("'") ? t[0] : t.endsWith('2') ? t : t + "'").join(' ');
+  }
+  /** Solved, yellow on top / white on the bottom (the way the lessons hold the cube). */
+  function yellowUp() { return new Cube().do('x2'); }
+
+  /** Which stickers to show in colour; the rest are grey. Masks let a picture focus on one goal. */
+  function visible(mask, colours, isCentre) {
+    if (!mask || mask === 'all' || isCentre) return true;
+    const has = c => colours.includes(c);
+    switch (mask) {
+      case 'cross': return has('W') && colours.length === 2;
+      case 'layer1': return has('W');
+      case 'layer2': return !has('Y');
+      case 'ycross': return !has('Y') || colours.length === 2;
+    }
+    return true;
+  }
+  /* ---- 3D rendering (CSS 3D transforms, no libraries) -------------------- */
+  // CSS y points down (ours points up), which flips the sense of rotation about x and z.
+  const CSS_SIGN = { x: -1, y: 1, z: -1 };
+  /** How to animate one move: which axis, which layer (null = whole cube), and the final CSS angle. */
+  function motion(tok) {
+    const f = tok[0], q = tok.length === 1 ? 1 : tok[1] === '2' ? 2 : -1;
+    if ('xyz'.includes(f)) return { axis: f, layer: null, angle: CSS_SIGN[f] * -q * 90 };
+    const [axis, layer, k] = FACES[f];
+    return { axis, layer, angle: CSS_SIGN[axis] * k * q * 90 };
+  }
+
+  const SIDES = { // direction: how to place that side of a small cube
+    '0,0,1': '', '0,0,-1': 'rotateY(180deg)', '1,0,0': 'rotateY(90deg)', '-1,0,0': 'rotateY(-90deg)',
+    '0,1,0': 'rotateX(90deg)', '0,-1,0': 'rotateX(-90deg)'
+  };
+  const LABELS = [['Top', 0, 1, 0], ['Bottom', 0, -1, 0], ['Front', 0, 0, 1], ['Back', 0, 0, -1], ['Right', 1, 0, 0], ['Left', -1, 0, 0]];
+  const VIEWS = { // [pitch, yaw] in degrees
+    'default': [-28, -35], 'left': [-28, 35], 'top': [-50, -25], 'below': [35, -35], 'back-right': [-32, -140]
+  };
+  const at = (x, y, z, r) => `translate3d(calc(var(--s) * ${x * r}), calc(var(--s) * ${-y * r}), calc(var(--s) * ${z * r}))`;
+
+  function createView(mask, viewName) {
+    const home = VIEWS[viewName] || VIEWS['default'];
+    let [pitch, yaw] = home, frame = null;
+    const make = (cls, parent) => { const d = document.createElement('div'); d.className = cls; parent.append(d); return d; };
+    const el = document.createElement('div'); el.className = 'view3d';
+    const stage = make('stage', el); stage.tabIndex = 0;
+    stage.setAttribute('role', 'img');
+    stage.setAttribute('aria-label', '3D cube. Drag, or use the arrow keys, to look around it.');
+    const scene = make('scene', stage);
+
+    const cubies = [];
+    for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+      if (!x && !y && !z) continue;
+      const node = make('cubie', scene), sides = {};
+      for (const [key, turn] of Object.entries(SIDES)) sides[key] = make('side', node), sides[key].style.transform = `${turn} translateZ(calc(var(--s) / 2))`;
+      const c = { p: [x, y, z], node, sides, base: at(x, y, z, 1) };
+      node.style.transform = c.base;
+      cubies.push(c);
+    }
+    const labels = LABELS.map(([text, x, y, z]) => { const node = make('facelabel', stage); node.textContent = text; return { node, normal: [x, -y, z] }; }); // CSS coords
+
+    function look() {
+      scene.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
+      // Name tags sit around the outside of the cube, only for sides you can currently see.
+      const a = pitch * Math.PI / 180, b = yaw * Math.PI / 180;
+      for (const { node, normal: [x, y, z] } of labels) {
+        const sx = x * Math.cos(b) + z * Math.sin(b), depth = z * Math.cos(b) - x * Math.sin(b);
+        const sy = y * Math.cos(a) - depth * Math.sin(a), facing = y * Math.sin(a) + depth * Math.cos(a);
+        const len = Math.hypot(sx, sy);
+        const [dx, dy] = len < 0.15 ? [0, 1] : [sx / len, sy / len]; // a side seen head-on is tagged below
+        node.hidden = facing < 0.2;
+        node.style.transform = `translate(-50%, -50%) translate(calc(var(--s) * ${dx * 3}), calc(var(--s) * ${dy * 3}))`;
+      }
+    }
+    function paint(cube) {
+      const colours = {};
+      for (const t of cube.s) (colours[t.p.join()] = colours[t.p.join()] || {})[t.n.join()] = t.c;
+      for (const c of cubies) {
+        const here = colours[c.p.join()], list = Object.values(here);
+        for (const [key, side] of Object.entries(c.sides)) {
+          const k = here[key] && (visible(mask, list, list.length === 1) ? here[key] : 'X');
+          side.className = 'side' + (k ? ' sticker ' + k : '');
+          side.textContent = k && k !== 'X' ? k : '';
+        }
+        c.node.style.transform = c.base;
+      }
+    }
+    function stop() { if (frame !== null) cancelAnimationFrame(frame); frame = null; }
+    /** Jump straight to a position, dropping any turn still in progress. */
+    function show(cube) { stop(); paint(cube); }
+    /** Start from `from` and animate the moves one after another, ms per quarter turn. */
+    function animate(from, moves, ms) {
+      const cube = from.copy();
+      show(cube);
+      let n = 0;
+      (function next() {
+        if (n >= moves.length) { frame = null; return; }
+        const tok = moves[n++], m = motion(tok), i = AX[m.axis];
+        const layer = cubies.filter(c => m.layer === null || c.p[i] === m.layer);
+        const duration = ms * (Math.abs(m.angle) === 180 ? 1.5 : 1);
+        let began = null;
+        frame = requestAnimationFrame(function step(now) {
+          if (began === null) began = now;
+          const t = Math.min(1, (now - began) / duration), ease = t * t * (3 - 2 * t);
+          for (const c of layer) c.node.style.transform = `rotate${m.axis.toUpperCase()}(${m.angle * ease}deg) ${c.base}`;
+          if (t < 1) { frame = requestAnimationFrame(step); return; }
+          cube.do(tok); paint(cube); next();
+        });
+      })();
+    }
+
+    /* looking around */
+    function orbit(dYaw, dPitch) { yaw += dYaw; pitch = Math.max(-90, Math.min(90, pitch + dPitch)); look(); }
+    let drag = null;
+    stage.onpointerdown = e => { drag = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); };
+    stage.onpointermove = e => {
+      if (!drag) return;
+      orbit((e.clientX - drag[0]) * 0.6, (drag[1] - e.clientY) * 0.6);
+      drag = [e.clientX, e.clientY];
+    };
+    stage.onpointerup = stage.onpointercancel = () => { drag = null; };
+    stage.onkeydown = e => {
+      const step = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 15], ArrowDown: [0, -15] }[e.key];
+      if (step) { e.preventDefault(); orbit(...step); }
+    };
+    const bar = make('viewbar', el);
+    const btn = (text, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = f; bar.append(b); };
+    btn('See the back', () => orbit(180, 0));
+    btn('See underneath', () => { pitch = pitch > 0 ? -28 : 35; look(); });
+    btn('Reset view', () => { [pitch, yaw] = home; look(); });
+    look();
+    return { el, show, animate };
+  }
+
+  const api = { Cube, parse, invert, yellowUp, motion, createView };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rubik = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>
+/* Reusable lesson widgets. Depends on cube.js.
+ *  .cubeplayer[data-setup][data-alg][data-mask][data-caption]  step through an algorithm on a 3D cube ([data-view] sets the starting angle)
+ *  .playground                                                 free-play cube to try notation
+ *  .q (quiz question)                                          immediate-feedback multiple choice, options shuffled
+ *  ul.check                                                    tick-off checklists
+ *  #clock                                                      session clock, started from index.html
+ */
+(function () {
+  const R = window.Rubik;
+
+  /* ---- algorithm player -------------------------------------------------- */
+  const SPEED = { normal: { turn: 450, gap: 700 }, slow: { turn: 1300, gap: 1900 } };
+  const FACE_NAME = { U: 'top', D: 'bottom', L: 'left', R: 'right', F: 'front', B: 'back' };
+  function describe(m) {
+    const how = m.endsWith('2') ? 'half turn' : m.endsWith("'") ? 'counterclockwise' : 'clockwise';
+    if (!FACE_NAME[m[0]]) return m + ': turn the whole cube';
+    return m + ': ' + FACE_NAME[m[0]] + ' face, ' + how;
+  }
+  function slowToggle() {
+    const label = document.createElement('label'); label.className = 'slow';
+    const box = document.createElement('input'); box.type = 'checkbox';
+    label.append(box, ' Slow motion');
+    return { label, speed: () => box.checked ? SPEED.slow : SPEED.normal };
+  }
+
+  function initPlayer(root) {
+    const setup = root.dataset.setup || '', alg = root.dataset.alg || '';
+    const moves = R.parse(alg);
+    const cap = document.createElement('p'); cap.className = 'cap'; cap.textContent = root.dataset.caption || '';
+    const view = R.createView(root.dataset.mask || 'all', root.dataset.view);
+    root.append(cap, view.el);
+    const position = n => R.yellowUp().do(setup).do(moves.slice(0, n).join(' '));
+    let i = 0, timer = null, spans = [], now = null;
+    function mark() {
+      spans.forEach((s, k) => { s.className = k === i - 1 ? 'on' : k < i ? 'past' : ''; });
+      if (now) now.textContent = i ? 'Move ' + i + ' of ' + moves.length + '. ' + describe(moves[i - 1]) : 'Ready. ' + moves.length + ' moves.';
+    }
+    if (!moves.length) { view.show(position(0)); return; }
+
+    const movesEl = document.createElement('div'); movesEl.className = 'moves';
+    spans = moves.map(m => { const s = document.createElement('span'); s.textContent = m; movesEl.append(s, ' '); return s; });
+    now = document.createElement('p'); now.className = 'now'; now.setAttribute('aria-live', 'polite');
+    const ctl = document.createElement('div'); ctl.className = 'controls';
+    const slow = slowToggle();
+    const btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; ctl.append(b); return b; };
+    const stop = () => { clearTimeout(timer); timer = null; play.textContent = '▶ Play'; };
+    const jump = n => { stop(); i = n; view.show(position(i)); mark(); };
+    const forward = () => { view.animate(position(i), [moves[i]], slow.speed().turn); i++; mark(); };
+    btn('⏮ Start', () => jump(0));
+    btn('◀ Back', () => {
+      stop();
+      if (!i) return;
+      view.animate(position(i), [R.invert(moves[i - 1])], slow.speed().turn); i--; mark();
+    });
+    btn('Next move ▶', () => { stop(); if (i < moves.length) forward(); });
+    const play = btn('▶ Play', () => {
+      if (timer) return stop();
+      if (i >= moves.length) jump(0);
+      play.textContent = '⏸ Pause';
+      (function tick() {
+        if (i >= moves.length) return stop();
+        forward();
+        timer = setTimeout(tick, slow.speed().gap);
+      })();
+    });
+    btn('⏭ End', () => jump(moves.length));
+    ctl.append(slow.label);
+    root.append(movesEl, now, ctl);
+    view.show(position(0)); mark();
+  }
+
+  /* ---- playground -------------------------------------------------------- */
+  function initPlayground(root) {
+    const cube = R.yellowUp();
+    const view = R.createView('all');
+    const log = document.createElement('div'); log.className = 'moves'; log.textContent = '(no moves yet)';
+    const slow = slowToggle();
+    let hist = [];
+    function write() { log.textContent = hist.length ? hist.join(' ') : '(no moves yet)'; }
+    function run(seq) {
+      const moves = R.parse(seq).filter(m => /^[URFDLB][2']?$/.test(m));
+      if (!moves.length) return;
+      const before = cube.copy();
+      for (const m of moves) { cube.do(m); hist.push(m); }
+      view.animate(before, moves, slow.speed().turn); write();
+    }
+    const pad = document.createElement('div'); pad.className = 'pgmoves';
+    for (const f of 'URFDLB') for (const s of ['', "'", '2']) {
+      const b = document.createElement('button'); b.textContent = f + s; b.onclick = () => run(f + s); pad.append(b);
+    }
+    const form = document.createElement('div'); form.className = 'controls';
+    const inp = document.createElement('input'); inp.placeholder = "type moves: R U R' U'";
+    const go = document.createElement('button'); go.textContent = 'Do it'; go.onclick = () => { run(inp.value); inp.value = ''; };
+    inp.onkeydown = e => { if (e.key === 'Enter') go.onclick(); };
+    const undo = document.createElement('button'); undo.textContent = 'Undo all';
+    undo.onclick = () => { cube.s = R.yellowUp().s; hist = []; view.show(cube); write(); };
+    form.append(inp, go, undo, slow.label);
+    root.append(view.el, log, pad, form);
+    view.show(cube);
+  }
+
+  /* ---- quiz ---------------------------------------------------------------- */
+  function initQuiz(q) {
+    const opts = q.querySelector('.opts');
+    const btns = [...opts.children];
+    btns.sort(() => Math.random() - 0.5).forEach(b => opts.append(b));
+    btns.forEach(b => b.classList.add('opt'));
+    btns.forEach(b => b.onclick = () => {
+      if (q.classList.contains('answered')) return;
+      if (b.hasAttribute('data-ok')) {
+        b.classList.add('right'); q.classList.add('answered');
+        btns.forEach(x => { if (x !== b && !x.classList.contains('wrong')) x.disabled = true; });
+      } else { b.classList.add('wrong'); b.disabled = true; }
+    });
+  }
+
+  /* ---- checklist ----------------------------------------------------------- */
+  function initChecklist(ul) { ul.querySelectorAll('li').forEach(li => li.onclick = () => li.classList.toggle('done')); }
+
+  /* ---- clock --------------------------------------------------------------- */
+  const KEY = 'rubik-session-start';
+  function getStart() {
+    let v = null;
+    try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (!v) { const m = /rubik-start=(\d+)/.exec(window.name || ''); if (m) v = m[1]; }
+    return v ? Number(v) : null;
+  }
+  function setStart(t) {
+    try { localStorage.setItem(KEY, String(t)); } catch (e) {}
+    window.name = 'rubik-start=' + t;
+  }
+  function initClock() {
+    const btn = document.getElementById('start-clock');
+    if (btn) btn.onclick = () => { setStart(Date.now()); btn.textContent = 'Clock running — go to lesson 1 →'; btn.onclick = () => { location.href = 'lessons/0001-meet-the-cube.html'; }; };
+    const start = getStart();
+    if (!start) return;
+    const el = document.createElement('div'); el.id = 'clock'; document.body.append(el);
+    const target = Number(document.body.dataset.target || 0);   // minute by which this lesson should be finished
+    const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    const tick = () => {
+      const s = Math.floor((Date.now() - start) / 1000);
+      el.textContent = fmt(s) + ' / 40:00' + (target ? '  ·  aim: done by ' + target + ':00' : '');
+      el.classList.toggle('late', target && s > target * 60);
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.cubeplayer').forEach(initPlayer);
+    document.querySelectorAll('.playground').forEach(initPlayground);
+    document.querySelectorAll('.q').forEach(initQuiz);
+    document.querySelectorAll('ul.check').forEach(initChecklist);
+    initClock();
+  });
+})();
+</script>
+</body></html>
